@@ -82,9 +82,11 @@ describe('parseJSON', () => {
     ['only spaces', ' \n '],
   ])('should reject a file that is %s', async (_name, content) => {
     await expect(parseJSON(createFile('empty.json', content))).rejects.toThrow('File is empty');
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 
   it('should reject a file that does not exist', async () => {
-    await expect(parseJSON(path.join(dir, 'nope.json'))).rejects.toThrow('ENOENT');
+    await expect(parseJSON(path.join(dir, 'nope.json'))).rejects.toThrow(/^Cannot read file .*ENOENT/);
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 });

@@ -19,9 +19,15 @@ describe('parseXML', () => {
   });
 
   it('should turn repeated tags into an array', async () => {
-    fs.writeFileSync(file, '<data><row>1</row><row>2</row></data>');
+    fs.writeFileSync(file, '<order><tag>1</tag><tag>2</tag></order>');
 
-    expect(await parseXML(file)).toEqual({ data: { row: ['1', '2'] } });
+    expect(await parseXML(file)).toEqual({ order: { tag: ['1', '2'] } });
+  });
+
+  it('should return an array for a file with a single row', async () => {
+    fs.writeFileSync(file, '<data><row><id>007</id></row></data>');
+
+    expect(await parseXML(file)).toEqual({ data: { row: [{ id: '007' }] } });
   });
 
   it('should keep attributes', async () => {
@@ -51,6 +57,6 @@ describe('parseXML', () => {
   });
 
   it('should reject a file that does not exist', async () => {
-    await expect(parseXML('nope.xml')).rejects.toThrow('ENOENT');
+    await expect(parseXML('nope.xml')).rejects.toThrow(/^Cannot read file .*ENOENT/);
   });
 });

@@ -6,8 +6,9 @@ import { readTextFile } from '../util/readTextFile';
  * The result is `unknown` because the file decides its shape, so the caller has to check it.
  */
 export const parseJSON = async (filePath: string): Promise<unknown> => {
+  const content = await readTextFile(filePath);
+
   try {
-    const content = await readTextFile(filePath);
     return JSON.parse(content);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

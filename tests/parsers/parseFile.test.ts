@@ -7,19 +7,19 @@ const dataDir = path.join(__dirname, '../../src/data');
 
 describe('parseFile', () => {
   it('should parse the CSV file', async () => {
-    const rows = (await parseFile(path.join(dataDir, 'cake orders.csv'))) as string[][];
+    const rows = (await parseFile(path.join(dataDir, 'cake-orders.csv'))) as string[][];
 
     expect(rows).toHaveLength(264); // header + 263 orders
   });
 
   it('should parse the JSON file', async () => {
-    const orders = (await parseFile(path.join(dataDir, 'book orders.json'))) as unknown[];
+    const orders = (await parseFile(path.join(dataDir, 'book-orders.json'))) as unknown[];
 
     expect(orders).toHaveLength(350);
   });
 
   it('should parse the XML file', async () => {
-    const result = (await parseFile(path.join(dataDir, 'toy orders.xml'))) as {
+    const result = (await parseFile(path.join(dataDir, 'toy-orders.xml'))) as {
       data: { row: unknown[] };
     };
 

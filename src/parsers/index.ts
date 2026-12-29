@@ -1,5 +1,5 @@
 import path from 'path';
-import { parseCSV } from '../util/parser';
+import { parseCSV } from './csvParser';
 import { parseJSON } from './jsonParser';
 import { parseXML } from './xmlParser';
 

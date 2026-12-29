@@ -2,7 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import logger from '../../src/util/logger';
-import { parseCSV } from '../../src/util/parser';
+import { parseCSV } from '../../src/parsers/csvParser';
 
 jest.mock('../../src/util/logger');
 
@@ -76,8 +76,16 @@ describe('parseCSV', () => {
     expect(rows.every((row) => row.length === 3)).toBe(true);
   });
 
-  it('should return no rows for an empty file', async () => {
-    expect(await parseCSV(createFile('empty.csv', ''))).toEqual([]);
+  it('should parse a file that starts with a BOM', async () => {
+    expect(await parseCSV(createFile('bom.csv', '\uFEFFid,item\n1,Sponge\n'))).toEqual([
+      ['id', 'item'],
+      ['1', 'Sponge'],
+    ]);
+  });
+
+  it('should reject an empty file', async () => {
+    await expect(parseCSV(createFile('empty.csv', ''))).rejects.toThrow('File is empty');
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 
   it('should reject a row with missing columns and log the error', async () => {
@@ -94,6 +102,7 @@ describe('parseCSV', () => {
   });
 
   it('should reject a file that does not exist', async () => {
-    await expect(parseCSV(path.join(dir, 'nope.csv'))).rejects.toThrow('ENOENT');
+    await expect(parseCSV(path.join(dir, 'nope.csv'))).rejects.toThrow(/^Cannot read file .*ENOENT/);
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 });
